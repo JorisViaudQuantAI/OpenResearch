@@ -40,17 +40,18 @@ jobs:
           pnpm --dir e2e exec playwright install --with-deps chromium
       - name: Check candidate
         run: |
-          git diff --check e04235a82d2e422cf5d2f4df723d258153e32875 HEAD
+          git diff --check fe48d4bbc09c23cfc3ef4233c44a23ecf90137bf HEAD
           cargo fmt --all --check
           cargo clippy --all-targets --locked -- -D warnings
           pnpm --dir e2e typecheck
+          node e2e/lint.ts
       - name: Verify fixed application
         run: node e2e/run.ts run-log-move.spec.ts --workers=1
       - name: Demonstrate original regression
         shell: bash
         run: |
           set -euo pipefail
-          git restore --source=e04235a82d2e422cf5d2f4df723d258153e32875 -- src/commands/up/api_v2.rs src/local/storage.rs
+          git restore --source=fe48d4bbc09c23cfc3ef4233c44a23ecf90137bf -- crates/runs/src/logs.rs src/local/storage.rs
           set +e
           node e2e/run.ts run-log-move.spec.ts --workers=1 --reporter=line > "$RUNNER_TEMP/before.log" 2>&1
           result=$?
